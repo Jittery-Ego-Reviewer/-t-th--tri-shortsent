@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>打和他音詞語抽籤機</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f0f9ff;
+            touch-action: manipulation;
+        }
+
+        .slot-column {
+            background: white;
+            border: 4px solid #bae6fd;
+            border-radius: 1rem;
+            height: 150px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .slot-container {
+            transition: transform 0.1s ease-out;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .slot-item {
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px;
+            color: #0369a1;
+            width: 100%;
+        }
+
+        .lever-container {
+            width: 60px;
+            height: 200px;
+            background: #e2e8f0;
+            border-radius: 30px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .lever-stick {
+            width: 12px;
+            height: 100px;
+            background: #94a3b8;
+            position: absolute;
+            left: 24px;
+            top: 20px;
+            border-radius: 6px;
+            transform-origin: bottom center;
+            transition: transform 0.2s;
+        }
+
+        .lever-knob {
+            width: 40px;
+            height: 40px;
+            background: #ef4444;
+            border-radius: 50%;
+            position: absolute;
+            left: -14px;
+            top: -20px;
+            box-shadow: 0 4px 0 #b91c1c;
+        }
+
+        .pulling .lever-stick {
+            transform: rotateX(60deg) scaleY(0.5);
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .winner-slot {
+            animation: bounce 0.5s ease-in-out;
+            border-color: #fbbf24 !important;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div class="max-w-4xl w-full bg-white rounded-3xl shadow-2xl p-6 border-8 border-yellow-400">
+        <h1 class="text-3xl font-bold text-center text-blue-600 mb-8">
+            🎰 粵語發音練習：打(t-) 和他(th-) 音 🎰
+        </h1>
+
+        <div class="flex flex-col md:flex-row items-center gap-8">
+            <!-- Slots Area -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 flex-grow w-full">
+                <!-- 人物 -->
+                <div>
+                    <p class="text-center font-bold text-pink-500 mb-2">人物</p>
+                    <div class="slot-column" id="slot-0">
+                        <div class="slot-container" id="container-0"></div>
+                    </div>
+                </div>
+                <!-- 動作 -->
+                <div>
+                    <p class="text-center font-bold text-green-500 mb-2">動作</p>
+                    <div class="slot-column" id="slot-1">
+                        <div class="slot-container" id="container-1"></div>
+                    </div>
+                </div>
+                <!-- 事物 -->
+                <div>
+                    <p class="text-center font-bold text-purple-500 mb-2">事物</p>
+                    <div class="slot-column" id="slot-2">
+                        <div class="slot-container" id="container-2"></div>
+                    </div>
+                </div>
+                <!-- 地方 -->
+                <div>
+                    <p class="text-center font-bold text-orange-500 mb-2">地方</p>
+                    <div class="slot-column" id="slot-3">
+                        <div class="slot-container" id="container-3"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lever -->
+            <div class="hidden md:block">
+                <div class="lever-container" id="lever" onclick="spin()">
+                    <div class="lever-stick">
+                        <div class="lever-knob"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Spin Button -->
+        <button id="spin-btn" onclick="spin()" class="mt-8 w-full py-6 bg-red-500 text-white text-2xl font-bold rounded-full shadow-lg active:scale-95 transition-transform">
+            撳我開始轉！
+        </button>
+    </div>
+
+    <p class="mt-8 text-gray-500 italic text-center">💡 溫馨提示：留意「打」(t) 同「他」(th) 嘅氣流呀！</p>
+
+    <script>
+        const wordList = [
+            ["婷婷", "小婷", "小迪", "大明", "達明", "小偷", "海豚", "貓頭鷹", "大膽嘅弟弟", "擔心嘅媽媽", "考第一嘅弟弟", "膽小嘅弟弟", "得意嘅小狗"],
+            ["食", "搭", "跳", "答", "睇", "去", "打", "踢", "燙"],
+            ["多士", "蛋卷", "的士", "奇趣蛋", "釘書機", "彈床", "電梯", "鐵釘", "長凳", "蛋糕", "蛋撻", "電腦", "電視", "電話", "頭髮", "貼紙", "通粉", "書檯", "薯條", "甜品", "湯圓", "金字塔", "鐵板燒", "楊桃", "卡通"],
+            ["便利店", "迪士尼", "沙灘"]
+        ];
+
+        let isSpinning = false;
+        
+        function init() {
+            for (let i = 0; i < 4; i++) {
+                const container = document.getElementById(`container-${i}`);
+                const randomWord = wordList[i][Math.floor(Math.random() * wordList[i].length)];
+                container.innerHTML = `<div class="slot-item">${randomWord}</div>`;
+            }
+        }
+
+        function createAudio() {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            return {
+                playSpin: () => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.1);
+                },
+                playDing: () => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.5);
+                }
+            };
+        }
+
+        const sfx = createAudio();
+
+        function spin() {
+            if (isSpinning) return;
+            isSpinning = true;
+
+            const lever = document.getElementById('lever');
+            const btn = document.getElementById('spin-btn');
+            
+            lever.classList.add('pulling');
+            btn.innerText = "轉動中...";
+            btn.classList.add('opacity-50');
+            
+            sfx.playSpin();
+            setTimeout(() => lever.classList.remove('pulling'), 200);
+
+            for (let i = 0; i < 4; i++) {
+                const slot = document.getElementById(`slot-${i}`);
+                slot.classList.remove('winner-slot');
+                
+                let count = 0;
+                const maxSpins = 12 + (i * 6);
+                const container = document.getElementById(`container-${i}`);
+                
+                const spinInterval = setInterval(() => {
+                    const randomWord = wordList[i][Math.floor(Math.random() * wordList[i].length)];
+                    container.innerHTML = `<div class="slot-item">${randomWord}</div>`;
+                    sfx.playSpin();
+                    
+                    count++;
+                    if (count >= maxSpins) {
+                        clearInterval(spinInterval);
+                        slot.classList.add('winner-slot');
+                        if (i === 3) {
+                            isSpinning = false;
+                            sfx.playDing();
+                            btn.innerText = "再轉一次！";
+                            btn.classList.remove('opacity-50');
+                        }
+                    }
+                }, 80);
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
